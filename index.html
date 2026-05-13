@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lindita Meter v3.0</title>
+    <style>
+        :root {
+            --neon-red: #ff0055;
+            --neon-blue: #00f0ff;
+            --neon-green: #39ff14;
+            --bg-dark: #0a0a0c;
+            --card-bg: #141419;
+            --text-main: #ffffff; /* pure white for maximum readability */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            /* Changed to dynamic font stack for clean, bold, highly legible text */
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Ambient Glow Backgrounds */
+        .bg-glow {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: var(--neon-red);
+            border-radius: 50%;
+            filter: blur(160px);
+            opacity: 0.12;
+            top: 10%;
+            left: 10%;
+            pointer-events: none;
+        }
+
+        .bg-glow-2 {
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            background: var(--neon-blue);
+            border-radius: 50%;
+            filter: blur(180px);
+            opacity: 0.12;
+            bottom: 10%;
+            right: 10%;
+            pointer-events: none;
+        }
+
+        /* Container styling */
+        .container {
+            background: var(--card-bg);
+            border: 2px solid #2a2a35;
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8);
+            width: 100%;
+            max-width: 550px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            font-size: 2.4rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            font-weight: 900;
+            color: #fff;
+        }
+
+        h1 span {
+            color: var(--neon-red);
+            text-shadow: 0 0 15px rgba(255, 0, 85, 0.6);
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: #a0aec0; /* high contrast gray */
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 40px;
+        }
+
+        /* Metric Layout */
+        .metric {
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        /* Flexbox header to align Label and Number Indicator */
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        label {
+            font-size: 1.05rem; /* slightly larger for readability */
+            font-weight: 700;
+            color: #e2e8f0;
+            line-height: 1.4;
+        }
+
+        /* Live Level Number Badge */
+        .level-badge {
+            background: #242430;
+            color: var(--neon-blue);
+            font-weight: 800;
+            font-size: 1rem;
+            padding: 4px 12px;
+            border-radius: 6px;
+            border: 1px solid #3d3d5c;
+            min-width: 35px;
+            text-align: center;
+            box-shadow: 0 0 8px rgba(0, 240, 255, 0.2);
+        }
+
+        /* Custom Range Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px; /* thicker for easier use */
+            background: #1e1e27;
+            border-radius: 4px;
+            outline: none;
+            border: 1px solid #3a3a4f;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--neon-blue);
+            box-shadow: 0 0 10px var(--neon-blue);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.25);
+            background: #fff;
+        }
+
+        /* Result Panel */
+        .result-box {
+            margin-top: 35px;
+            padding: 25px;
+            background: #0d0d11;
+            border-radius: 14px;
+            border: 2px solid #222;
+            position: relative;
+        }
+
+        .result-box::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 5px; height: 100%;
+            background: var(--neon-blue);
+            border-top-left-radius: 14px;
+            border-bottom-left-radius: 14px;
+        }
+
+        .result-box.critical::before {
+            background: var(--neon-red);
+        }
+        
+        .result-box.critical {
+            border-color: rgba(255, 0, 85, 0.4);
+            box-shadow: 0 0 25px rgba(255, 0, 85, 0.15);
+        }
+
+        .result-box h3 {
+            font-size: 0.9rem;
+            color: #a0aec0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        /* Score Percentage Output */
+        .percentage {
+            font-size: 4.5rem;
+            font-weight: 900;
+            color: var(--neon-blue);
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+            margin: 5px 0;
+        }
+
+        .percentage.pulse {
+            animation: pulseWarning 0.4s infinite alternate;
+        }
+
+        @keyframes pulseWarning {
+            from { transform: scale(1); }
+            to { transform: scale(1.04); }
+        }
+
+        .verdict {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #fff;
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+<div class="bg-glow-2"></div>
+
+<div class="container">
+    <h1>LINDITA <span>METER</span></h1>
+    <p class="subtitle">Sistemi Për Kalkulimin e Budallakisë</p>
+
+    <!-- Metrika 1 -->
+    <div class="metric">
+        <div class="metric-header">
+            <label>Detyrat e Shpisë (0 = Kurgjo, 10 = Horror):</label>
+            <div class="level-badge" id="val-homework">5</div>
+        </div>
+        <input type="range" id="homework" min="0" max="10" value="5" oninput="calculateStupidity()">
+    </div>
+
+    <!-- Metrika 2 -->
+    <div class="metric">
+        <div class="metric-header">
+            <label>Provimi vs Ligjërata (0 = Copy-Paste, 10 = Shkencë Fetare):</label>
+            <div class="level-badge" id="val-exams">5</div>
+        </div>
+        <input type="range" id="exams" min="0" max="10" value="5" oninput="calculateStupidity()">
+    </div>
+
+    <!-- Metrika 3 -->
+    <div class="metric">
+        <div class="metric-header">
+            <label>Komplikimi i sendve t'thjeshta pa asnjë arsye:</label>
+            <div class="level-badge" id="val-logic">5</div>
+        </div>
+        <input type="range" id="logic" min="0" max="10" value="5" oninput="calculateStupidity()">
+    </div>
+
+    <!-- Metrika 4 -->
+    <div class="metric">
+        <div class="metric-header">
+            <label>Inati me pranu gabimin n'dërrsa ("Unë jom profa"):</label>
+            <div class="level-badge" id="val-pride">5</div>
+        </div>
+        <input type="range" id="pride" min="0" max="10" value="5" oninput="calculateStupidity()">
+    </div>
+
+    <!-- Rezultati -->
+    <div class="result-box" id="resultBox">
+        <h3>Niveli Aktual i Budallakisë</h3>
+        <div class="percentage" id="score">50%</div>
+        <div class="verdict" id="verdict">Nivel normal i budallakisë për profë të matematikës.</div>
+    </div>
+</div>
+
+<script>
+function calculateStupidity() {
+    // Marrja e vlerave nga inputet
+    const homework = parseInt(document.getElementById('homework').value);
+    const exams = parseInt(document.getElementById('exams').value);
+    const logic = parseInt(document.getElementById('logic').value);
+    const pride = parseInt(document.getElementById('pride').value);
+
+    // Përditësimi i numrave tregues mbi çdo slider live
+    document.getElementById('val-homework').innerText = homework;
+    document.getElementById('val-exams').innerText = exams;
+    document.getElementById('val-logic').innerText = logic;
+    document.getElementById('val-pride').innerText = pride;
+
+    // Llogaritja e përqindjes total
+    const totalPoints = homework + exams + logic + pride;
+    const percentage = Math.round((totalPoints / 40) * 100);
+
+    // Kapja e elementeve të rezultatit
+    const scoreEl = document.getElementById('score');
+    const verdictEl = document.getElementById('verdict');
+    const resultBoxEl = document.getElementById('resultBox');
+
+    // Ndryshimi i numrit të përqindjes në ekran
+    scoreEl.innerText = percentage + "%";
+
+    // Ndryshimi i mesazheve duke përdorur fjalën "Budallaki"
+    let verdict = "";
+    if (percentage < 25) {
+        scoreEl.style.color = "var(--neon-green)";
+        scoreEl.style.textShadow = "0 0 20px rgba(57, 255, 20, 0.5)";
+        scoreEl.classList.remove('pulse');
+        resultBoxEl.classList.remove('critical');
+        verdict = "Çudi e madhe, sot s'ka kurrfarë budallakie.";
+    } else if (percentage < 50) {
+        scoreEl.style.color = "var(--neon-blue)";
+        scoreEl.style.textShadow = "0 0 20px rgba(0, 240, 255, 0.5)";
+        scoreEl.classList.remove('pulse');
+        resultBoxEl.classList.remove('critical');
+        verdict = "Nivel normal i budallakisë për profë të matematikës.";
+    } else if (percentage < 75) {
+        scoreEl.style.color = "orange";
+        scoreEl.style.textShadow = "0 0 20px rgba(255, 165, 0, 0.5)";
+        scoreEl.classList.remove('pulse');
+        resultBoxEl.classList.add('critical');
+        verdict = "Po ia fut palidhje, budallakia po vërehet haptas!";
+    } else {
+        scoreEl.style.color = "var(--neon-red)";
+        scoreEl.classList.add('pulse');
+        resultBoxEl.classList.add('critical');
+        verdict = "KATASTROFË! Budallakia ka arritur kulmin e mundshëm!";
+    }
+    
+    verdictEl.innerText = verdict;
+}
+
+// Thirrja e funksionit në fillim për ta caktuar vlerën 50% automatikisht
+calculateStupidity();
+</script>
+
+</body>
+</html>
